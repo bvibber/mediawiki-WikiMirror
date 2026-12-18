@@ -36,9 +36,22 @@ class SpecialMirror extends UnlistedSpecialPage {
 		ILoadBalancer $loadBalancer,
 		Mirror $mirror
 	) {
-		parent::__construct( 'Mirror', 'delete' );
+		if ( method_exists( 'SpecialPage', 'getRestriction' ) ) {
+			// Additional parameters hard-deprecated in MediaWiki 1.47.
+			// Use getRestriction() method instead.
+			parent::__construct( 'Mirror' );
+		} else {
+			parent::__construct( 'Mirror', 'delete' );
+		}
 		$this->loadBalancer = $loadBalancer;
 		$this->mirror = $mirror;
+	}
+
+	/**
+	 * @inheritDoc
+	 */
+	public function getRestriction(): string {
+		return 'delete';
 	}
 
 	/**
@@ -71,7 +84,7 @@ class SpecialMirror extends UnlistedSpecialPage {
 
 		$this->getSkin()->setRelevantTitle( $this->title );
 		$out->setRobotPolicy( 'noindex,nofollow' );
-		$out->setPageTitle( $this->msg( 'wikimirror-mirror-title', $this->title->getPrefixedText() ) );
+		$out->setPageTitle( $this->msg( 'wikimirror-mirror-title', $this->title->getPrefixedText() )->text() );
 		$out->addModuleStyles( [ 'mediawiki.special', 'ext.WikiMirror' ] );
 		$out->addModules( 'mediawiki.misc-authed-ooui' );
 

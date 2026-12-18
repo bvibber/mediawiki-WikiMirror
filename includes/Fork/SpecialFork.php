@@ -61,11 +61,24 @@ class SpecialFork extends UnlistedSpecialPage {
 		OldRevisionImporter $importer,
 		UserOptionsLookup $lookup
 	) {
-		parent::__construct( 'Fork', 'fork' );
+		if ( method_exists( 'SpecialPage', 'getRestriction' ) ) {
+			// Additional parameters hard-deprecated in MediaWiki 1.47.
+			// Use getRestriction() method instead.
+			parent::__construct( 'Fork' );
+		} else {
+			parent::__construct( 'Fork', 'fork' );
+		}
 		$this->loadBalancer = $loadBalancer;
 		$this->mirror = $mirror;
 		$this->importer = $importer;
 		$this->lookup = $lookup;
+	}
+
+	/**
+	 * @inheritDoc
+	 */
+	public function getRestriction(): string {
+		return 'fork';
 	}
 
 	/**
@@ -99,7 +112,7 @@ class SpecialFork extends UnlistedSpecialPage {
 
 		$this->getSkin()->setRelevantTitle( $this->title );
 		$out->setRobotPolicy( 'noindex,nofollow' );
-		$out->setPageTitle( $this->msg( 'wikimirror-fork-title', $this->title->getPrefixedText() ) );
+		$out->setPageTitle( $this->msg( 'wikimirror-fork-title', $this->title->getPrefixedText() )->text() );
 		$out->addModuleStyles( [ 'mediawiki.special', 'ext.WikiMirror' ] );
 		$out->addModules( 'mediawiki.misc-authed-ooui' );
 
